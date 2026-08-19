@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "test": "node --test tests/filterUsers.test.js tests/useUsers.test.js",
     "build": "vite build",
     "preview": "vite preview"
   },

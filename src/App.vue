@@ -1,99 +1,126 @@
 <template>
-  <div class="app">
-    <h1>Users</h1>
-    <div class="users-list">
-      <div v-for="user in users" :key="user.id" class="user-item">
-        <div class="user-name">{{ user.name }}</div>
-        <div class="user-email">{{ user.email }}</div>
-        <div class="user-meta">
-          <span class="badge">{{ user.role }}</span>
-          <span class="status" :class="user.status">{{ user.status }}</span>
-        </div>
+  <main class="app-shell">
+    <h1 id="users-heading" class="page-title">Users</h1>
+
+    <section class="user-directory" aria-labelledby="users-heading">
+      <LoadingState v-if="isLoading">
+        Loading users…
+      </LoadingState>
+
+      <div
+        v-else-if="error"
+        class="error-state"
+        role="alert"
+      >
+        <h2>Couldn’t load users</h2>
+        <p>{{ error }}</p>
+        <button type="button" class="retry-button" @click="loadUsers">
+          Try again
+        </button>
       </div>
-    </div>
-  </div>
+
+      <template v-else>
+        <UserSearch
+          v-model="query"
+          :result-count="filteredUsers.length"
+          :total-count="users.length"
+        />
+        <UserList :users="filteredUsers" :has-query="hasSearchQuery" />
+      </template>
+    </section>
+  </main>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
-import { fetchUsers } from './api/mock.js'
+import { computed, onMounted, ref } from 'vue'
 
-const users = ref([])
+import LoadingState from './components/LoadingState.vue'
+import UserList from './components/UserList.vue'
+import UserSearch from './components/UserSearch.vue'
+import { useUsers } from './composables/useUsers.js'
+import { filterUsers } from './domain/filterUsers.js'
 
-onMounted(() => {
-  fetchUsers().then((data) => {
-    users.value = data
-  })
-})
+const query = ref('')
+const { users, isLoading, error, loadUsers } = useUsers()
+
+const filteredUsers = computed(() => filterUsers(users.value, query.value))
+const hasSearchQuery = computed(() => query.value.trim().length > 0)
+
+onMounted(loadUsers)
 </script>
 
 <style scoped>
-.app {
-  padding: 20px;
-  max-width: 900px;
+.app-shell {
+  width: min(100% - 32px, 960px);
   margin: 0 auto;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  padding: 64px 0;
 }
 
-h1 {
-  color: #333;
-  margin-bottom: 20px;
+.page-title {
+  margin: 0 0 32px;
+  color: #172033;
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.1;
 }
 
-.users-list {
-  display: grid;
-  gap: 12px;
+.user-directory {
+  min-height: 240px;
 }
 
-.user-item {
-  padding: 12px;
-  border: 1px solid #e0e0e0;
-  border-radius: 6px;
-  background: #f9f9f9;
-}
-
-.user-name {
-  font-weight: 600;
-  color: #333;
-  margin-bottom: 4px;
-}
-
-.user-email {
-  font-size: 14px;
-  color: #666;
-  margin-bottom: 8px;
-}
-
-.user-meta {
+.error-state {
   display: flex;
-  gap: 8px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  padding: 32px;
+  color: #752020;
+  text-align: center;
+  background: #fff7f7;
+  border: 1px solid #f0caca;
+  border-radius: 16px;
+  box-shadow: 0 16px 40px rgb(36 50 75 / 8%);
 }
 
-.badge {
-  display: inline-block;
-  padding: 2px 8px;
-  background: #e3f2fd;
-  color: #1976d2;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 500;
+.error-state p {
+  margin: 12px 0 0;
 }
 
-.status {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 500;
+.error-state h2 {
+  margin: 0;
+  color: #8f2525;
+  font-size: 1.125rem;
 }
 
-.status.active {
-  background: #e8f5e9;
-  color: #388e3c;
+.retry-button {
+  min-height: 44px;
+  margin-top: 24px;
+  padding: 10px 20px;
+  color: #ffffff;
+  font-weight: 700;
+  cursor: pointer;
+  background: #3157d5;
+  border: 0;
+  border-radius: 8px;
 }
 
-.status.inactive {
-  background: #ffebee;
-  color: #d32f2f;
+.retry-button:hover {
+  background: #2447bb;
+}
+
+.retry-button:focus-visible {
+  outline: 3px solid #9fb2f4;
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .app-shell {
+    width: min(100% - 24px, 960px);
+    padding: 36px 0;
+  }
+
+  .page-title {
+    margin-bottom: 24px;
+  }
 }
 </style>
