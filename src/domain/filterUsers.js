@@ -1,5 +1,4 @@
-const PARTIAL_MATCH_FIELDS = ['name', 'email']
-const EXACT_MATCH_FIELDS = ['role', 'status']
+const SEARCHABLE_FIELDS = ['name', 'email', 'role', 'status']
 
 export function filterUsers(users, query) {
   const normalizedQuery = query.trim().toLowerCase()
@@ -8,14 +7,9 @@ export function filterUsers(users, query) {
     return [...users]
   }
 
-  return users.filter((user) => {
-    const matchesText = PARTIAL_MATCH_FIELDS.some((field) =>
+  return users.filter((user) =>
+    SEARCHABLE_FIELDS.some((field) =>
       String(user[field] ?? '').toLowerCase().includes(normalizedQuery),
-    )
-    const matchesCategory = EXACT_MATCH_FIELDS.some(
-      (field) => String(user[field] ?? '').toLowerCase() === normalizedQuery,
-    )
-
-    return matchesText || matchesCategory
-  })
+    ),
+  )
 }

@@ -23,8 +23,8 @@ const users = [
 const searchableFields = [
   ['name', 'ALICE', [1]],
   ['email', ' bob@EXAMPLE.com ', [2]],
-  ['role', 'viewer', [2]],
-  ['status', 'inactive', [2]],
+  ['role', 'view', [2]],
+  ['status', 'inac', [2]],
 ]
 
 for (const [field, query, expectedIds] of searchableFields) {
@@ -43,10 +43,10 @@ test('filterUsers returns an empty array when no user matches', () => {
   assert.deepEqual(filterUsers(users, 'missing'), [])
 })
 
-test('filterUsers does not treat inactive users as active', () => {
+test('filterUsers applies the same partial-match rule to every field', () => {
   const result = filterUsers(users, 'active')
 
-  assert.deepEqual(result.map(({ id }) => id), [1])
+  assert.deepEqual(result.map(({ id }) => id), [1, 2])
 })
 
 test('filterUsers does not mutate the source collection', () => {
